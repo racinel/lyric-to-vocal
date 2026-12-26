@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>Lyric To Vocal</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #090909;
+  color: #f5f0e6;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  text-align: center;
+  padding: 30px 16px 22px;
+  border-bottom: 1px solid #66502c;
+}
+
+.logo {
+  color: #d9b66b;
+  font-size: 29px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.tagline {
+  color: #aaa;
+  font-size: 12px;
+  margin-top: 9px;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 22px 17px 45px;
+}
+
+h2 {
+  color: #dfbd77;
+  font-size: 21px;
+  margin-top: 8px;
+}
+
+p { color: #aaa; line-height: 1.5; }
+
+.section {
+  background: #151515;
+  border: 1px solid #393027;
+  border-radius: 13px;
+  padding: 17px;
+  margin: 17px 0;
+}
+
+label {
+  display: block;
+  color: #dfbd77;
+  font-size: 13px;
+  margin: 14px 0 8px;
+}
+
+textarea, select, input {
+  width: 100%;
+  padding: 13px;
+  background: #090909;
+  border: 1px solid #51432e;
+  border-radius: 8px;
+  color: white;
+  font-size: 15px;
+}
+
+textarea {
+  min-height: 145px;
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  border: 1px solid #d3ad61;
+  border-radius: 9px;
+  padding: 14px;
+  margin-top: 13px;
+  background: #c49b4e;
+  color: #100e0a;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #201b12;
+  color: #e3c37f;
+}
+
+button:disabled { opacity: .5; }
+
+.status {
+  color: #dfbd77;
+  font-size: 13px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #777;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">LYRIC TO VOCAL</div>
+  <div class="tagline">
+    YOUR WORDS. YOUR VOICE. YOUR MUSIC.
+  </div>
+</header>
+
+<main>
+  <h2>Create Your Music</h2>
+  <p>
+    Bring your lyrics, ideas, voice or melodies.
+    Let's start creating.
+  </p>
+
+  <div class="section">
+    <label for="lyrics">YOUR LYRICS</label>
+    <textarea id="lyrics"
+      placeholder="Write or paste your lyrics here..."></textarea>
+
+    <label for="genre">CHOOSE YOUR MUSIC STYLE</label>
+    <select id="genre">
+      <option>R&B / Soul</option>
+      <option>Pop</option>
+      <option>Reggae</option>
+      <option>Dancehall</option>
+      <option>Alternative</option>
+      <option>Rock</option>
+      <option>Gospel</option>
+      <option>Opera / Classical</option>
+      <option>Hip-Hop</option>
+      <option>Afrobeats</option>
+      <option>Country</option>
+      <option>Jazz</option>
+      <option>Other</option>
+    </select>
+
+    <label for="voice">CHOOSE A VOCAL STYLE</label>
+    <select id="voice">
+      <option>Female voice</option>
+      <option>Male voice</option>
+      <option>My own recorded voice</option>
+      <option>Instrumental only</option>
+    </select>
+
+    <label for="mood">WHAT FEELING SHOULD THE SONG HAVE?</label>
+    <select id="mood">
+      <option>Emotional</option>
+      <option>Romantic</option>
+      <option>Heartbroken</option>
+      <option>Powerful</option>
+      <option>Happy and uplifting</option>
+      <option>Dark and mysterious</option>
+      <option>Relaxed</option>
+      <option>Energetic</option>
+      <option>Let the AI interpret my lyrics</option>
+    </select>
+
+    <button onclick="prepareSong()">PREPARE MY SONG</button>
+    <div id="songStatus" class="status" aria-live="polite"></div>
+  </div>
+
+  <div class="section">
+    <h2>Voice & Humming Studio</h2>
+    <p>
+      Record your singing, raw vocals or a melody you hum.
+    </p>
+
+    <button id="recordButton" class="secondary"
+      onclick="toggleRecording()">START RECORDING</button>
+
+    <div id="recordStatus" class="status"
+      aria-live="polite">No recording yet.</div>
+
+    <audio id="player" controls hidden style="width:100%;margin-top:15px"></audio>
+
+    <button id="downloadButton" class="secondary"
+      onclick="downloadRecording()" hidden>
+      DOWNLOAD MY RECORDING
+    </button>
+
+    <button id="shareButton" class="secondary"
+      onclick="shareRecording()" hidden>
+      SHARE MY RECORDING
+    </button>
+  </div>
+
+  <div class="section">
+    <h2>Your Music, Your Way</h2>
+    <p>
+      More creative controls are planned, including vocal
+      harmonies, backing vocals, vocal runs, high and low
+      notes, languages and accents.
+    </p>
+  </div>
+</main>
+
+<footer>
+  LYRIC TO VOCAL · CREATE WITHOUT LIMITS
+</footer>
+
+<script>
+let recorder;
+let chunks = [];
+let audioBlob = null;
+let recording = false;
+
+function prepareSong() {
+  const lyrics = document.getElementById("lyrics").value.trim();
+  const status = document.getElementById("songStatus");
+
+  if (!lyrics) {
+    status.textContent = "Please enter your lyrics first.";
+    return;
+  }
+
+  const genre = document.getElementById("genre").value;
+  const voice = document.getElementById("voice").value;
+  const mood = document.getElementById("mood").value;
+
+  status.textContent =
+    "Your song brief is ready! Style: " + genre +
+    " | Voice: " + voice + " | Feeling: " + mood +
+    ". AI music generation will be connected in a later stage.";
+}
+
+async function toggleRecording() {
+  const button = document.getElementById("recordButton");
+  const status = document.getElementById("recordStatus");
+
+  if (!recording) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true
+      });
+
+      chunks = [];
+      recorder = new MediaRecorder(stream);
+
+      recorder.ondataavailable = event => {
+        if (event.data.size > 0) chunks.push(event.data);
+      };
+
+      recorder.onstop = () => {
+        audioBlob = new Blob(chunks, {
+          type: recorder.mimeType || "audio/webm"
+        });
+
+        const url = URL.createObjectURL(audioBlob);
+        const player = document.getElementById("player");
+        player.src = url;
+        player.hidden = false;
+
+        document.getElementById("downloadButton").hidden = false;
+        document.getElementById("shareButton").hidden = false;
+
+        stream.getTracks().forEach(track => track.stop());
+        status.textContent = "Recording ready! Play or download it.";
+      };
+
+      recorder.start();
+      recording = true;
+      button.textContent = "STOP RECORDING";
+      status.textContent = "Recording in progress...";
+    } catch (error) {
+      status.textContent =
+        "Microphone unavailable. Please allow microphone access and try again.";
+    }
+  } else {
+    recorder.stop();
+    recording = false;
+    button.textContent = "START RECORDING";
+  }
+}
+
+function downloadRecording() {
+  if (!audioBlob) return;
+
+  const url = URL.createObjectURL(audioBlob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "my-lyric-to-vocal-recording.webm";
+  link.click();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function shareRecording() {
+  if (!audioBlob) return;
+
+  const file = new File(
+    [audioBlob],
+    "my-recording.webm",
+    { type: audioBlob.type }
+  );
+
+  if (navigator.canShare && navigator.canShare({files:[file]})) {
+    await navigator.share({files:[file], title:"My recording"});
+  } else {
+    document.getElementById("recordStatus").textContent =
+      "Sharing files isn't supported here. Please download your recording instead.";
+  }
+}
+</script>
+
+</body>
+</html>
